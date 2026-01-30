@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "doctor", "hospital"],
+          "description": "The role of the user."
+        },
+        "emergencyInfo": {
+          "$ref": "#/backend/entities/EmergencyInfo"
+        },
+        "adherence": {
+            "type": "number",
+            "description": "Medication adherence percentage."
+        }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "EmergencyInfo": {
+      "title": "Emergency Information",
+      "description": "Critical medical information for emergencies.",
+      "type": "object",
+      "properties": {
+        "bloodGroup": { "type": "string" },
+        "bloodGroupOther": { "type": "string" },
+        "allergies": { "type": "string" },
+        "allergiesOther": { "type": "string" },
+        "medications": { "type": "string" },
+        "medicationsOther": { "type": "string" },
+        "emergencyContact": { "type": "string" }
+      }
+    },
+    "Report": {
+      "title": "Health Report",
+      "description": "Represents an analyzed health report.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "clinic": { "type": "string" },
+        "analysis": { "type": "object" }
+      },
+      "required": ["title", "type", "date"]
+    },
+    "ClinicalNote": {
+        "title": "Clinical Note",
+        "description": "A note written by a doctor about a patient.",
+        "type": "object",
+        "properties": {
+            "text": { "type": "string" },
+            "doctorId": { "type": "string" },
+            "doctorName": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["text", "doctorId", "createdAt"]
+    },
+    "Prescription": {
+        "title": "Prescription",
+        "description": "A digital prescription written by a doctor.",
+        "type": "object",
+        "properties": {
+            "medications": { "type": "array", "items": { "$ref": "#/backend/entities/PrescribedMedication" } },
+            "doctorId": { "type": "string" },
+            "doctorName": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "notes": { "type": "string" }
+        },
+        "required": ["medications", "doctorId", "createdAt"]
+    },
+    "PrescribedMedication": {
+        "title": "Prescribed Medication",
+        "description": "Details of a single medication within a prescription.",
+        "type": "object",
+        "properties": {
+            "name": { "type": "string" },
+            "dosage": { "type": "string" },
+            "timings": { "type": "array", "items": { "type": "string", "format": "time" } },
+            "duration": { "type": "string" },
+            "instructions": { "type": "string", "description": "Specific instructions for taking the medication (e.g., with food, at bedtime)." }
+        },
+        "required": ["name", "dosage"]
+    },
+    "ConsultationRequest": {
+        "title": "Cross Consultation Request",
+        "description": "A request for a consultation with another specialist.",
+        "type": "object",
+        "properties": {
+            "specialty": { "type": "string", "description": "The medical specialty for the consultation (e.g., Cardiology)." },
+            "reason": { "type": "string", "description": "The reason for the consultation request." },
+            "notes": { "type": "string", "description": "Additional notes for the specialist." },
+            "status": { "type": "string", "enum": ["pending", "completed", "cancelled"], "description": "The status of the request." },
+            "fromDoctorId": { "type": "string" },
+            "fromDoctorName": { "type": "string" },
+            "toDoctorId": { "type": "string", "description": "The ID of the doctor being consulted (optional)." },
+            "toDoctorName": { "type": "string", "description": "The name of the doctor being consulted (optional)." },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["specialty", "reason", "status", "fromDoctorId", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/backend/entities/UserProfile"
+      },
+      "description": "Stores public and private user profile data."
+    },
+    "/users/{userId}/reports/{reportId}": {
+        "schema": {
+            "$ref": "#/backend/entities/Report"
+        },
+        "description": "Stores a user's analyzed health reports."
+    },
+    "/users/{userId}/clinicalNotes/{noteId}": {
+        "schema": { "$ref": "#/backend/entities/ClinicalNote" },
+        "description": "Stores clinical notes for a user."
+    },
+    "/users/{userId}/prescriptions/{prescriptionId}": {
+        "schema": { "$ref": "#/backend/entities/Prescription" },
+        "description": "Stores prescriptions for a user."
+    },
+    "/users/{userId}/consultationRequests/{consultationId}": {
+        "schema": { "$ref": "#/backend/entities/ConsultationRequest" },
+        "description": "Stores consultation requests for a user."
+    }
+  }
+}
